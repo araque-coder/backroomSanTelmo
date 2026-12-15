@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>EASD SAN TELMO — PSX HORROR LABYRINTH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SECUENCIA INTRODUCTORIA PS1 BOOT: telmodice: games -->
+  <div id="splash-screen" title="Clic para saltar intro">
+    <canvas id="psx-boot-canvas" width="320" height="240"></canvas>
+  </div>
+
+  <canvas id="game-canvas" width="320" height="240"></canvas>
+  <div class="crt-overlay"></div>
+  <div id="alarm-overlay"></div>
+  <div id="crosshair"></div>
+  <div id="interact-prompt" class="glitch-text">[E / CLIC] INSPECCIONAR</div>
+
+  <!-- Cartela narrativa en zona superior segura (encima de mandos y HUD) -->
+  <div id="story-card">
+    <p id="story-card-text"></p>
+  </div>
+
+  <!-- Llamada periódica a Pepe -->
+  <div id="pepe-callout" class="glitch-text">¡Pepe!</div>
+
+  <!-- Caja de diálogo de inspección en la parte superior -->
+  <div id="dialogue-panel">
+    <div class="dialogue-header">
+      <span id="dialogue-title" class="glitch-text">REGISTRO</span>
+      <span id="dialogue-close" style="cursor:pointer;">[X CERRAR]</span>
+    </div>
+    <div id="dialogue-body"></div>
+    <div class="dialogue-footer">TOCA AQUÍ O PULSA [E] PARA CERRAR</div>
+  </div>
+
+  <!-- Pantalla Final -->
+  <div id="ending-screen">
+    <p id="ending-text" class="glitch-text"></p>
+    <button id="restart-btn" class="psx-start-btn" style="margin-top: 2.2rem; display: none;">VOLVER A ENTRAR</button>
+  </div>
+
+  <!-- Modal Lightbox PSX para el Menú Contextual -->
+  <div id="psx-modal-lightbox" role="dialog" aria-modal="true" aria-labelledby="modal-system-title">
+    <div class="psx-modal-window">
+      <div class="psx-modal-header">
+        <div class="psx-modal-title-wrap">
+          <svg class="psx-menu-emblem" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="1" width="14" height="14" fill="none" stroke="#e2dfd5" stroke-width="2"/>
+            <rect x="4" y="4" width="3" height="3" fill="#d92638"/>
+            <rect x="9" y="4" width="3" height="3" fill="#24d8d8"/>
+            <rect x="4" y="9" width="8" height="3" fill="#e2dfd5"/>
+          </svg>
+          <span class="psx-modal-title glitch-text" id="modal-system-title">SISTEMA · SAN TELMO</span>
+        </div>
+        <button class="psx-modal-close" id="modal-close-btn">X</button>
+      </div>
+
+      <div class="psx-modal-list">
+        <button class="psx-modal-item vr-highlight" id="vr-toggle">
+          <span>MODO VR / 360°</span>
+          <span class="psx-modal-badge" id="vr-badge">ACTIVAR</span>
+        </button>
+
+        <button class="psx-modal-item" id="map-toggle">
+          <span>RADAR DE PASILLOS</span>
+          <span class="psx-modal-badge" id="map-badge">ON</span>
+        </button>
+
+        <button class="psx-modal-item" id="audio-toggle">
+          <span>AUDIO Y RESPIRACIÓN</span>
+          <span class="psx-modal-badge" id="audio-badge">ON</span>
+        </button>
+      </div>
+
+      <div class="psx-modal-footer">
+        TOCA FUERA DEL RECUADRO O PULSA [ESC] PARA VOLVER
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla de Inicio limpia (sin 175 aniversario) -->
+  <section id="intro-screen">
+    <canvas id="facade-canvas" width="384" height="240"></canvas>
+    <div class="intro-vignette"></div>
+
+    <div class="intro-content">
+      <div class="intro-buttons">
+        <button class="psx-start-btn" id="start-btn">ABRIR LOS OJOS</button>
+        <button class="psx-start-btn" id="start-vr-btn" style="border-color: var(--psx-cyan); box-shadow: 4px 4px 0 var(--psx-cyan);">ENTRAR EN VR / 360°</button>
+        <button class="psx-breath-btn" id="breath-btn">AUDIO AMBIENTE: ACTIVAR</button>
+      </div>
+      <p class="controls-hint">WASD / Flechas: Moverse · Ratón: Mirar · E / Clic: Examinar · M: Radar</p>
+    </div>
+  </section>
+
+  <!-- HUD en tiempo real -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-zone">
+        <div class="hud-zone-title glitch-text" id="zone-name">VESTÍBULO · ENTRADA</div>
+        <div class="hud-zone-sub" id="clues-counter">INDICIOS RECOGIDOS: 0 / 8</div>
+        <div class="hud-zone-sub" id="grotesque-counter" style="color: #d92638;">RESTOS OCULTOS (PLANTA 2): 0 / 5</div>
+      </div>
+      <div class="hud-right">
+        <button id="context-menu-btn" aria-label="Abrir menú contextual">
+          <svg class="psx-menu-emblem" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="1" width="14" height="14" fill="none" stroke="#e2dfd5" stroke-width="2"/>
+            <rect x="4" y="4" width="3" height="3" fill="#d92638"/>
+            <rect x="9" y="4" width="3" height="3" fill="#24d8d8"/>
+            <rect x="4" y="9" width="8" height="3" fill="#e2dfd5"/>
+          </svg>
+          <span>MENÚ</span>
+        </button>
+        <div id="minimap-box">
+          <canvas id="minimap" width="112" height="112"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles táctiles móvil -->
+  <div class="mobile-controls">
+    <div class="dpad">
+      <div></div><button class="pad-btn" data-key="KeyW">▲</button><div></div>
+      <button class="pad-btn" data-key="KeyA">◄</button><div></div><button class="pad-btn" data-key="KeyD">►</button>
+      <div></div><button class="pad-btn" data-key="KeyS">▼</button><div></div>
+    </div>
+    <div class="action-pad">
+      <button class="act-btn" id="mobile-interact">EXAMINAR</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
